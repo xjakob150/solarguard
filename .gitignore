@@ -51,8 +51,10 @@ TestResults/
 .vs/
 *.user
 
-# AI agent tooling
-.claude/
+# AI agent tooling (projektni deli se commitajo: settings.json, skills/)
+.claude/*
+!.claude/settings.json
+!.claude/skills/
 .agents/
 skills-lock.json
 
