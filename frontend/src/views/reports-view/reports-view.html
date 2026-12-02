@@ -1,0 +1,34 @@
+<div class="page-head">
+  <h1>Poročila</h1>
+</div>
+<p class="muted">Izvoz poročila o proizvodnji in prihranku za izbrano obdobje (PDF ali CSV).</p>
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+<div class="toolbar">
+  <label>
+    Sistem
+    <select [ngModel]="selectedId()" (ngModelChange)="setSelectedId($event)">
+      @for (i of installations(); track i.id) {
+        <option [value]="i.id">{{ i.name }}</option>
+      }
+    </select>
+  </label>
+  <label>
+    Od
+    <input type="date" [ngModel]="from()" (ngModelChange)="setFrom($event)" />
+  </label>
+  <label>
+    Do
+    <input type="date" [ngModel]="to()" (ngModelChange)="setTo($event)" />
+  </label>
+</div>
+<div class="toolbar">
+  <button class="btn" type="button" [disabled]="downloading()" (click)="download('pdf')">Prenesi PDF</button>
+  <button class="btn" type="button" [disabled]="downloading()" (click)="download('csv')">Prenesi CSV</button>
+</div>
+@if (!ready()) {
+  <p>Nalagam ...</p>
+} @else if (installations().length === 0) {
+  <p>Ni sistemov.</p>
+}

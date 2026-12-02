@@ -5,6 +5,8 @@ using SolarGuard.Api.Data;
 using SolarGuard.Api.Models;
 using SolarGuard.Api.Services;
 
+QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers().AddJsonOptions(o =>
@@ -43,6 +45,7 @@ builder.Services.AddHttpClient<OpenMeteoClient>(c => c.Timeout = TimeSpan.FromSe
 builder.Services.AddScoped<ProductionService>();
 builder.Services.AddScoped<SavingsService>();
 builder.Services.AddScoped<ForecastService>();
+builder.Services.AddScoped<ReportService>();
 builder.Services.AddScoped<AlarmDetector>();
 builder.Services.AddHostedService<AlarmDetectionService>();
 builder.Services.AddScoped<WarrantyChecker>();
