@@ -9,12 +9,7 @@
     },
     "solarguard": {
       "command": "node",
-      "args": ["mcp-server/dist/index.js"],
-      "env": {
-        "SOLARGUARD_API_URL": "${SOLARGUARD_API_URL}",
-        "SOLARGUARD_AGENT_EMAIL": "${SOLARGUARD_AGENT_EMAIL}",
-        "SOLARGUARD_AGENT_PASSWORD": "${SOLARGUARD_AGENT_PASSWORD}"
-      }
+      "args": ["--env-file=mcp-server/.env", "mcp-server/dist/index.js"]
     }
   }
 }

@@ -46,16 +46,11 @@ V korenu repozitorija:
 ```json
 "solarguard": {
   "command": "node",
-  "args": ["mcp-server/dist/index.js"],
-  "env": {
-    "SOLARGUARD_API_URL": "${SOLARGUARD_API_URL}",
-    "SOLARGUARD_AGENT_EMAIL": "${SOLARGUARD_AGENT_EMAIL}",
-    "SOLARGUARD_AGENT_PASSWORD": "${SOLARGUARD_AGENT_PASSWORD}"
-  }
+  "args": ["--env-file=mcp-server/.env", "mcp-server/dist/index.js"]
 }
 ```
 
-`${VAR}` se razreši iz okoljskih spremenljivk seje agenta (ne iz `.env` datoteke te mape) - torej jih je treba nastaviti tudi tam (npr. `setx SOLARGUARD_AGENT_PASSWORD "..."` v PowerShellu), enako kot za GitHub MCP v glavnem README-ju. `npm run build` je treba pognati vsaj enkrat, da obstaja `dist/index.js`.
+`--env-file` naloži okoljske spremenljivke neposredno iz `mcp-server/.env` (korak 2 zgoraj) - jih ni treba nastavljati v lupini/seji agenta. `npm run build` je treba pognati vsaj enkrat, da obstaja `dist/index.js`.
 
 ## Orodja (tools)
 
@@ -74,13 +69,12 @@ Vsako orodje ima v MCP-ju opisano shemo argumentov (Zod), ki jo odjemalec (agent
 
 ## Primer uporabe z agentom
 
-Primer poizvedbe, ki zahteva vsaj dva klica orodij:
+Primer poizvedbe, ki zahteva vsaj dva klica orodij, dejansko izveden s Claude Code (skozi `.mcp.json`, ne samo prek protokola neposredno):
 
-> "Za sistem Hiša Novak preveri proizvodnjo v tem mesecu in, če je cena elektrike napačna, jo popravi na 0,19 €/kWh."
+> "Preveri proizvodnjo sistema Hiša Novak v tem mesecu."
 
-Agent tipično pokliče:
-1. `list_installations` - najde `installationId` za "Hiša Novak".
-2. `get_production_summary` - prebere proizvodnjo/prihranek za ta sistem.
-3. `update_installation_price` - če je treba, popravi ceno (zapis).
+Agent je:
+1. poklical `list_installations` in iz odziva prebral `installationId` sistema "Hiša Novak" (`11111111-1111-1111-1111-111111111111`),
+2. s tem ID-jem poklical `get_production_summary` (`period: "mesec"`) in iz odziva razbral, da je sistem proizvajal od 10. do 17. 11., nato proizvodnja pade na 0 (verjetno izpad naprave) - skupni prihranek letos 90,83 € pri ceni 0,19 €/kWh.
 
-Dejansko preverjeno (brez UI, prek MCP protokola neposredno): `list_installations` je vrnil pravo bazo sistemov, `get_production_summary` pravo primerjavo proizvodnje, `update_installation_price` je uspešno spremenil ceno v bazi, `create_installation` je ustvaril nov zapis, in Zod validacija je pravilno zavrnila neveljaven vnos (negativna cena) še preden je prišlo do klica API-ja.
+Pred tem sta bili ločeno preverjeni tudi obe pisalni orodji: `update_installation_price` je uspešno spremenilo ceno elektrike v bazi, `create_installation` je ustvarilo nov zapis, in Zod validacija je pravilno zavrnila neveljaven vnos (negativna cena) še preden je prišlo do klica API-ja.
