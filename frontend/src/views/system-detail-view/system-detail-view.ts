@@ -3,6 +3,7 @@ import { Component, OnInit, computed, inject, input, signal } from '@angular/cor
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AlarmList } from '../../components/alarm-list/alarm-list';
+import { BenchmarkCard } from '../../components/benchmark-card/benchmark-card';
 import { ForecastCard } from '../../components/forecast-card/forecast-card';
 import { ServiceHistoryDialog } from '../../components/service-history-dialog/service-history-dialog';
 import { ServiceOrderList } from '../../components/service-order-list/service-order-list';
@@ -15,7 +16,7 @@ import { TABS, TECHNICIAN_TABS } from '../../shared/constants/system-tabs';
 
 @Component({
   selector: 'app-system-detail-view',
-  imports: [DatePipe, DecimalPipe, FormsModule, RouterLink, AlarmList, ForecastCard, ServiceHistoryDialog, ServiceOrderList],
+  imports: [DatePipe, DecimalPipe, FormsModule, RouterLink, AlarmList, BenchmarkCard, ForecastCard, ServiceHistoryDialog, ServiceOrderList],
   templateUrl: './system-detail-view.html',
 })
 export class SystemDetailView implements OnInit {

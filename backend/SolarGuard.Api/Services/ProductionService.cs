@@ -8,11 +8,17 @@ public class ProductionService(AppDbContext db, OpenMeteoClient openMeteo)
 {
     public static readonly string[] Periods = ["dan", "teden", "mesec", "leto"];
 
+    public static (DateTime From, DateTime To) Window(string period, DateTime now)
+    {
+        var slots = Slots(period, now);
+
+        return (slots[0], NextSlot(period, slots[^1]));
+    }
+
     public async Task<ProductionComparison> Compare(Installation installation, string period, DateTime now)
     {
         var slots = Slots(period, now);
-        var from = slots[0];
-        var to = NextSlot(period, slots[^1]);
+        var (from, to) = Window(period, now);
 
         var panelIds = db.Devices.Where(d => d.InstallationId == installation.Id && d.Type == DeviceType.Panel).Select(d => d.Id);
         var hours = await db.Measurements

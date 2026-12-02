@@ -2,6 +2,7 @@ export const TABS = [
   ['naprave', 'Naprave'],
   ['meritve', 'Meritve'],
   ['napoved', 'Napoved'],
+  ['primerjava', 'Primerjava'],
   ['alarmi', 'Alarmi'],
   ['nalogi', 'Servisni nalogi'],
 ] as const;

@@ -82,9 +82,9 @@ Invoke-RestMethod -Method Post http://localhost:8080/api/auth/users -Headers @{A
 
 ### Stanje uporabniških zgodb
 
-US-01 do US-13 in US-15 so implementirane (opis in kriteriji v [docs/05-uporabniske-zgodbe.md](docs/05-uporabniske-zgodbe.md)). US-14 (primerjava s podobnimi sistemi) je neobvezna in še ni narejena.
+Vse uporabniške zgodbe US-01 do US-15 so implementirane (opis in kriteriji v [docs/05-uporabniske-zgodbe.md](docs/05-uporabniske-zgodbe.md)).
 
-US-13 (izvoz poročil, stran **Poročila**) je bila razvita po specifikacijskem toku z agentom - glej [docs/specs/001-izvoz-porocil/](docs/specs/001-izvoz-porocil/).
+US-13 (izvoz poročil, stran **Poročila**) in US-14 (primerjava z drugimi sistemi, zavihek **Primerjava** na strani sistema) sta bili razviti po specifikacijskem toku z agentom - glej [docs/specs/001-izvoz-porocil/](docs/specs/001-izvoz-porocil/) in [docs/specs/002-primerjava-sistemov/](docs/specs/002-primerjava-sistemov/).
 
 Alarmi se zaznavajo vsako uro. Ob zagonu API-ja se zaznavanje, preverjanje garancij in mejnikov izvede takoj, zato po `docker compose restart solarguard-api` rezultat vidiš v pol minute.
 
