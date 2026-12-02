@@ -81,6 +81,55 @@ public class ReportRulesTests
         Assert.Equal(0m, euros);
     }
 
+    [Fact]
+    public void HourlyTotals_SumsAcrossDevicesPerHour()
+    {
+        var rows = new List<MeasurementRow>
+        {
+            new("SN-1", new DateTime(2026, 6, 15, 10, 0, 0), 2m, 20m),
+            new("SN-2", new DateTime(2026, 6, 15, 10, 0, 0), 1m, 22m),
+            new("SN-1", new DateTime(2026, 6, 15, 11, 0, 0), 3m, 21m),
+        };
+
+        var hours = ReportRules.HourlyTotals(rows);
+
+        Assert.Equal(2, hours.Count);
+        Assert.Equal(new DateTime(2026, 6, 15, 10, 0, 0), hours[0].Hour);
+        Assert.Equal(3m, hours[0].Kwh);
+        Assert.Equal(3m, hours[1].Kwh);
+    }
+
+    [Fact]
+    public void DailyAvgTemperatures_AveragesAcrossRowsPerDay()
+    {
+        var rows = new List<MeasurementRow>
+        {
+            new("SN-1", new DateTime(2026, 6, 15, 10, 0, 0), 2m, 20m),
+            new("SN-2", new DateTime(2026, 6, 15, 10, 0, 0), 1m, 24m),
+            new("SN-1", new DateTime(2026, 6, 16, 10, 0, 0), 3m, 10m),
+        };
+
+        var temps = ReportRules.DailyAvgTemperatures(rows);
+
+        Assert.Equal(new DateOnly(2026, 6, 15), temps[0].Day);
+        Assert.Equal(22m, temps[0].AvgTemperature);
+        Assert.Equal(new DateOnly(2026, 6, 16), temps[1].Day);
+        Assert.Equal(10m, temps[1].AvgTemperature);
+    }
+
+    [Fact]
+    public void DailyChart_CombinesKwhAndTemperatureByDay()
+    {
+        var dailyKwh = new List<(DateOnly Day, decimal Kwh)> { (new DateOnly(2026, 6, 15), 5m), (new DateOnly(2026, 6, 16), 3m) };
+        var dailyTemp = new List<(DateOnly Day, decimal AvgTemperature)> { (new DateOnly(2026, 6, 15), 21m) };
+
+        var chart = ReportRules.DailyChart(dailyKwh, dailyTemp);
+
+        Assert.Equal(2, chart.Count);
+        Assert.Equal(21m, chart[0].AvgTemperature);
+        Assert.Equal(0m, chart[1].AvgTemperature); // dan brez temperaturnih meritev
+    }
+
     [Theory]
     [InlineData("Hiša 1", "hisa-1")]
     [InlineData("  Sistem   Žan  ", "sistem-zan")]

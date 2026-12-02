@@ -13,6 +13,10 @@ Glej [plan.md](plan.md). Vrstni red je pomemben - vsaka naloga je preverljiva (t
 - [x] **T9** - `frontend/src/views/reports-view/` (`.ts`, `.html`, `.spec.ts`): dropdown sistemov, datumski vnosi, gumbi za prenos, validacija, privzeto obdobje zadnjih 30 dni.
 - [x] **T10** - Zamenjaj placeholder pot `porocila` v `frontend/src/app/app.routes.ts` z novo `reports-view`.
 - [x] **T11** - `npm run lint` zeleno (preverjeno v Docker node vsebniku). `npx ng test --watch=false`: `reports-view.spec.ts` 4/4 zeleno; preostali del testnega zagona je v tej Docker konfiguraciji odpovedal z "Timeout waiting for worker to respond" na 8 nepovezanih datotekah (vzrok: omejitev virov vsebnika, ne sprememba kode) - **CI naj to potrdi dokončno**.
-- [ ] **T12** - Ročni preizkus v `docker compose up --build`: izvoz PDF in CSV za sistem z podatki, in za obdobje brez podatkov (opozorilo, ne napaka). *(preskočeno na uporabnikovo željo v tej seji - priporočeno pred združitvijo PR-ja.)*
+- [x] **T12** - Ročni preizkus v `docker compose up --build` (uporabnik): izvoz PDF in CSV za sistem s podatki prek aplikacije je vrnil "Napaka pri izvedbi". Odkriti in popravljeni 2 napaki (glej spodaj), po popravku preverjeno s `curl` - oba formata vrneta `200 OK` s pravilno vsebino. Obdobje brez podatkov (opozorilo, ne napaka) še ni bilo ročno preverjeno v UI-ju - priporočeno pred združitvijo.
+
+**Napaki, odkriti pri T12 (niso bili zajeti z enotskimi testi, ker gresta skozi EF Core/Npgsql, ne skozi čiste `ReportRules` funkcije):**
+1. `ReportService.GetMeasurementRows` - EF Core ni mogel prevesti `OrderBy` nad že projiciranim `MeasurementRow` record-om v SQL. Popravljeno: razvrščanje je zdaj pred `Select` v `MeasurementRow`.
+2. `InstallationsController.GetReport` - `DateOnly.ToDateTime()` vrne `DateTime` s `Kind=Unspecified`, Npgsql pa za `timestamp with time zone` zahteva `Kind=Utc`. Popravljeno z `DateTime.SpecifyKind(..., DateTimeKind.Utc)`.
 - [x] **T13** - Posodobljen `README.md` (razdelek "Stanje uporabniških zgodb" + nov razdelek "Agentno programiranje"). `docs/07-pregled-projekta.md` namenoma ni spremenjen - je zgodovinski posnetek stanja prevzetega projekta pred to nalogo.
 - [ ] **T14** - Odpri PR proti `main` (opis: orodje/model, koliko popravkov agenta, kaj je šlo v AGENTS.md/skille).
