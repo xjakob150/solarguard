@@ -29,20 +29,15 @@ public class ReportService(AppDbContext db)
 
     public async Task<byte[]> GetPdf(Installation installation, DateTime from, DateTime to)
     {
-        var devices = db.Devices.Where(d => d.InstallationId == installation.Id);
-        var hours = await db.Measurements
-            .Where(m => devices.Any(d => d.Id == m.DeviceId) && m.Timestamp >= from && m.Timestamp <= to)
-            .GroupBy(m => m.Timestamp)
-            .Select(g => new HourlyProduction(g.Key, g.Sum(m => m.ProductionKwh)))
-            .AsNoTracking()
-            .ToListAsync();
+        var rows = await GetMeasurementRows(installation, from, to);
+        var hours = ReportRules.HourlyTotals(rows);
         var prices = await db.ElectricityPriceChanges
             .Where(c => c.InstallationId == installation.Id)
             .OrderBy(c => c.ValidFrom)
             .AsNoTracking()
             .ToListAsync();
 
-        var daily = ReportRules.DailyTotals(hours);
+        var daily = ReportRules.DailyChart(ReportRules.DailyTotals(hours), ReportRules.DailyAvgTemperatures(rows));
         var (kwh, euros) = ReportRules.TotalForPeriod(hours, prices);
         var document = new ReportPdfDocument(installation.Name, from, to, kwh, euros, daily);
 

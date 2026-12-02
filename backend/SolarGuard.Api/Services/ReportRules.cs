@@ -35,6 +35,29 @@ public static class ReportRules
             .OrderBy(d => d.Day)
             .ToList();
 
+    public static List<HourlyProduction> HourlyTotals(IEnumerable<MeasurementRow> rows) =>
+        rows
+            .GroupBy(r => r.Timestamp)
+            .Select(g => new HourlyProduction(g.Key, g.Sum(r => r.ProductionKwh)))
+            .OrderBy(h => h.Hour)
+            .ToList();
+
+    public static List<(DateOnly Day, decimal AvgTemperature)> DailyAvgTemperatures(IEnumerable<MeasurementRow> rows) =>
+        rows
+            .GroupBy(r => DateOnly.FromDateTime(r.Timestamp))
+            .Select(g => (Day: g.Key, AvgTemperature: Round(g.Average(r => r.Temperature))))
+            .OrderBy(d => d.Day)
+            .ToList();
+
+    // združi dnevno proizvodnjo in povprečno temperaturo za graf; dan brez temperaturnih meritev dobi 0
+    public static List<(DateOnly Day, decimal Kwh, decimal AvgTemperature)> DailyChart(
+        IReadOnlyList<(DateOnly Day, decimal Kwh)> dailyKwh, IReadOnlyList<(DateOnly Day, decimal AvgTemperature)> dailyTemp)
+    {
+        var temps = dailyTemp.ToDictionary(d => d.Day, d => d.AvgTemperature);
+
+        return dailyKwh.Select(d => (d.Day, d.Kwh, temps.GetValueOrDefault(d.Day))).ToList();
+    }
+
     public static (decimal Kwh, decimal Euros) TotalForPeriod(IEnumerable<HourlyProduction> hours, IReadOnlyList<ElectricityPriceChange> prices)
     {
         decimal kwh = 0, euros = 0;
