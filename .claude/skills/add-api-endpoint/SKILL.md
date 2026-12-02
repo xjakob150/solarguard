@@ -21,3 +21,6 @@ DTOs are `record` types - put response shapes in the controller file or a nearby
 4. Write the controller action. Add `[Authorize]` / role checks matching how similar endpoints in the same resource area already restrict access.
 5. If the endpoint needs a new DB column/table, add an EF Core migration (`dotnet ef migrations add <Name>` from `backend/SolarGuard.Api`) - do not hand-edit existing migrations.
 6. Run `dotnet format --verify-no-changes` and `dotnet test SolarGuard.Api.Tests/SolarGuard.Api.Tests.csproj` from `backend/` before considering the endpoint done.
+7. **Manually exercise the endpoint in `docker compose up --build` (or at least check the container log) before opening the PR.** Unit tests on `*Rules.cs` are pure functions and never touch EF Core/Npgsql, so they miss a class of real bugs found this way in practice:
+   - `OrderBy`/`ThenBy` applied *after* `Select`-ing into a custom `record` fails with "LINQ expression could not be translated" - order on the raw entity/anonymous type first, project into the record last.
+   - A `DateTime` built from `DateOnly.ToDateTime(...)` has `Kind=Unspecified`; Npgsql rejects it for `timestamp with time zone` columns ("only UTC is supported") - wrap it in `DateTime.SpecifyKind(..., DateTimeKind.Utc)` before it reaches a query.
