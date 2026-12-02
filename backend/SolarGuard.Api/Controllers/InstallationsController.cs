@@ -149,8 +149,8 @@ public class InstallationsController(AppDbContext db, ProductionService producti
         if (installation is null)
             return NotFound();
 
-        var fromUtc = from.ToDateTime(TimeOnly.MinValue);
-        var toUtc = to.ToDateTime(TimeOnly.MaxValue);
+        var fromUtc = DateTime.SpecifyKind(from.ToDateTime(TimeOnly.MinValue), DateTimeKind.Utc);
+        var toUtc = DateTime.SpecifyKind(to.ToDateTime(TimeOnly.MaxValue), DateTimeKind.Utc);
         var fileName = $"porocilo_{ReportRules.Slug(installation.Name)}_{from:yyyy-MM-dd}_{to:yyyy-MM-dd}.{format}";
 
         if (format == "csv")

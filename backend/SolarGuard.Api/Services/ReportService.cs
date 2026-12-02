@@ -13,8 +13,9 @@ public class ReportService(AppDbContext db)
 
         return await db.Measurements
             .Where(m => devices.Any(d => d.Id == m.DeviceId) && m.Timestamp >= from && m.Timestamp <= to)
-            .Join(devices, m => m.DeviceId, d => d.Id, (m, d) => new MeasurementRow(d.SerialNumber, m.Timestamp, m.ProductionKwh, m.Temperature))
-            .OrderBy(r => r.Timestamp).ThenBy(r => r.DeviceSerial)
+            .Join(devices, m => m.DeviceId, d => d.Id, (m, d) => new { m, d })
+            .OrderBy(x => x.m.Timestamp).ThenBy(x => x.d.SerialNumber)
+            .Select(x => new MeasurementRow(x.d.SerialNumber, x.m.Timestamp, x.m.ProductionKwh, x.m.Temperature))
             .AsNoTracking()
             .ToListAsync();
     }
