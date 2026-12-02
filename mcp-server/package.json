@@ -1,0 +1,20 @@
+{
+  "name": "solarguard-mcp-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MCP strežnik, ki agentu omogoči dostop do SolarGuard backend API-ja.",
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "start": "node --env-file=.env dist/index.js",
+    "dev": "tsc && node --env-file=.env dist/index.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.0",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.5",
+    "typescript": "^5.7.3"
+  }
+}
