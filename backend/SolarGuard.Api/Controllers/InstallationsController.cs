@@ -1,3 +1,4 @@
+using System.Text;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SolarGuard.Api.Data;
@@ -7,7 +8,7 @@ using SolarGuard.Api.Services;
 namespace SolarGuard.Api.Controllers;
 
 [Route("api/installations")]
-public class InstallationsController(AppDbContext db, ProductionService production, SavingsService savings, ForecastService forecast) : CrudController<Installation>(db)
+public class InstallationsController(AppDbContext db, ProductionService production, SavingsService savings, ForecastService forecast, ReportService report) : CrudController<Installation>(db)
 {
     private const decimal MaxPricePerKwh = 10m;
 
@@ -130,5 +131,36 @@ public class InstallationsController(AppDbContext db, ProductionService producti
             return NotFound();
 
         return await savings.Calculate(installation, DateTime.UtcNow);
+    }
+
+    [HttpGet("{id:guid}/report")]
+    public async Task<IActionResult> GetReport(Guid id, DateOnly from, DateOnly to, string format)
+    {
+        if (IsTechnician)
+            return Forbid();
+
+        if (format != "pdf" && format != "csv")
+            return BadRequest("Format mora biti 'pdf' ali 'csv'.");
+
+        if (from > to)
+            return BadRequest("Začetni datum mora biti pred končnim.");
+
+        var installation = await Visible().AsNoTracking().FirstOrDefaultAsync(i => i.Id == id);
+        if (installation is null)
+            return NotFound();
+
+        var fromUtc = from.ToDateTime(TimeOnly.MinValue);
+        var toUtc = to.ToDateTime(TimeOnly.MaxValue);
+        var fileName = $"porocilo_{ReportRules.Slug(installation.Name)}_{from:yyyy-MM-dd}_{to:yyyy-MM-dd}.{format}";
+
+        if (format == "csv")
+        {
+            var csv = await report.GetCsv(installation, fromUtc, toUtc);
+            var bytes = Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes(csv)).ToArray();
+
+            return File(bytes, "text/csv", fileName);
+        }
+
+        return File(await report.GetPdf(installation, fromUtc, toUtc), "application/pdf", fileName);
     }
 }

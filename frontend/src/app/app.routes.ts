@@ -28,7 +28,7 @@ export const routes: Routes = [
       { path: 'naprave', component: CrudPage, data: { config: DEVICES } },
       { path: 'meritve', canActivate: [roleGuard(admin)], component: CrudPage, data: { config: MEASUREMENTS } },
       { path: 'servisni-nalogi', loadComponent: () => import('../components/service-order-list/service-order-list').then((m) => m.ServiceOrderList) },
-      { path: 'porocila', canActivate: ownerOrAdmin, loadComponent: () => import('../components/placeholder/placeholder').then((m) => m.Placeholder), data: { title: 'Poročila', text: 'Izvoz poročil (PDF/CSV) še ni implementiran.' } },
+      { path: 'porocila', canActivate: ownerOrAdmin, loadComponent: () => import('../views/reports-view/reports-view').then((m) => m.ReportsView) },
       { path: 'nastavitve', canActivate: ownerOrAdmin, loadComponent: () => import('../views/settings-view/settings-view').then((m) => m.SettingsView) },
     ],
   },

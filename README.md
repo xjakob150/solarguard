@@ -82,7 +82,9 @@ Invoke-RestMethod -Method Post http://localhost:8080/api/auth/users -Headers @{A
 
 ### Stanje uporabniških zgodb
 
-US-01 do US-12 in US-15 so implementirane (opis in kriteriji v [docs/05-uporabniske-zgodbe.md](docs/05-uporabniske-zgodbe.md)). US-13 (izvoz PDF/CSV) in US-14 (primerjava s podobnimi sistemi) sta neobvezni in še nista narejeni.
+US-01 do US-13 in US-15 so implementirane (opis in kriteriji v [docs/05-uporabniske-zgodbe.md](docs/05-uporabniske-zgodbe.md)). US-14 (primerjava s podobnimi sistemi) je neobvezna in še ni narejena.
+
+US-13 (izvoz poročil, stran **Poročila**) je bila razvita po specifikacijskem toku z agentom - glej [docs/specs/001-izvoz-porocil/](docs/specs/001-izvoz-porocil/).
 
 Alarmi se zaznavajo vsako uro. Ob zagonu API-ja se zaznavanje, preverjanje garancij in mejnikov izvede takoj, zato po `docker compose restart solarguard-api` rezultat vidiš v pol minute.
 
@@ -143,6 +145,22 @@ docker compose -f docker-compose.pi.yml up -d --build
 ```
 
 Če baza že obstaja, se za nove tabele požene samo razlika: `dotnet ef migrations script <prejšnja migracija> <nova migracija>`.
+
+## Agentno programiranje
+
+Projekt je pripravljen za delo s kodirnim agentom **Claude Code**. Zaženeš ga v korenu repozitorija (`claude` v terminalu ali razširitev za VS Code) - agent samodejno prebere `CLAUDE.md` → `AGENTS.md` in od tam navodila za zagon, lint, teste ter omejitve.
+
+Pregled datotek za agenta:
+
+| Datoteka/mapa | Namen |
+|---|---|
+| [AGENTS.md](AGENTS.md) | glavna navodila: ukazi, struktura projekta, konvencije, omejitve |
+| [CLAUDE.md](CLAUDE.md) | `@AGENTS.md` - preusmeritev za Claude Code |
+| [.claude/skills/](.claude/skills/) | ponovljivi postopki: `add-api-endpoint`, `add-adr`, `add-angular-view` |
+| [.claude/settings.json](.claude/settings.json) | varnostne omejitve (brez `.env`, migracij, CI workflows, `rm -rf`, force push ...) in hook za samodejni formatter/linter po vsaki spremembi |
+| [.mcp.json](.mcp.json) | konfiguracija GitHub MCP strežnika (žeton prek okoljske spremenljivke, ni v repozitoriju) |
+| [docs/adr/](docs/adr/) | arhitekturne odločitve |
+| [docs/specs/](docs/specs/) | specifikacije funkcionalnosti po toku spec → plan → tasks (npr. [001-izvoz-porocil](docs/specs/001-izvoz-porocil/) za US-13) |
 
 ## Dokumentacija
 
