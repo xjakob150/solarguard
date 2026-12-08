@@ -1,0 +1,31 @@
+<section class="card">
+  <div class="card-head">
+    <h2>Primerjava z drugimi sistemi</h2>
+    <div class="seg">
+      @for (p of periods; track p.key) {
+        <button type="button" [class.on]="period() === p.key" (click)="period.set(p.key)">{{ p.label }}</button>
+      }
+    </div>
+  </div>
+  @if (result(); as r) {
+    @if (r.warning) {
+      <p class="warning">{{ r.warning }}</p>
+    } @else {
+      <div class="kpis">
+        <div class="kpi">
+          <span>Tvoj sistem</span>
+          <strong>{{ r.ownKwhPerKw | number: '1.2-2' }} kWh/kW</strong>
+        </div>
+        <div class="kpi">
+          <span>Povprečje podobnih sistemov ({{ r.comparableCount }})</span>
+          <strong>{{ r.groupAvgKwhPerKw | number: '1.2-2' }} kWh/kW</strong>
+        </div>
+      </div>
+      <p class="muted">Primerljivi sistemi: podobna nazivna moč (±20 %) v radiju 20 km. Primerjava je anonimizirana - prikazano je samo povprečje skupine.</p>
+    }
+  } @else if (failed()) {
+    <p class="error">Primerjave ni mogoče naložiti.</p>
+  } @else {
+    <p class="muted">Nalagam ...</p>
+  }
+</section>

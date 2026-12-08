@@ -33,6 +33,8 @@ cd backend && dotnet test SolarGuard.Api.Tests/SolarGuard.Api.Tests.csproj
 
 **Pravilo:** pred vsako oddano spremembo (commit/PR) poženi lint in teste za vse dele kode, ki jih je sprememba dotaknila (frontend in/ali backend). CI (`.github/workflows/ci-cd.yml`) ju požene znova na vsakem PR-ju proti `main` - PR ne more biti združen, če `Lint`, `Build` ali `Test` ne uspejo.
 
+**Pravilo:** za nov/spremenjen endpoint, ki dodaja EF Core poizvedbo (nov `*Service.cs`), poleg `dotnet test` ročno preizkusi klic prek `docker compose up --build` (ali vsaj preveri dnevnik vsebnika), **preden** odpreš PR oz. preden je PR združen. Enotski testi `*Rules.cs` so čiste funkcije in ne gredo skozi EF Core/Npgsql, zato ne zajamejo napak kot "LINQ expression could not be translated" (npr. `OrderBy` nad že projiciranim record-om - razvrsti pred `Select`) ali "Cannot write DateTime with Kind=Unspecified" (Npgsql za `timestamp with time zone` zahteva `DateTimeKind.Utc`, `DateOnly.ToDateTime()` pa vrne `Unspecified` - uporabi `DateTime.SpecifyKind(..., DateTimeKind.Utc)`).
+
 ## Struktura projekta
 
 | Kje | Kaj |

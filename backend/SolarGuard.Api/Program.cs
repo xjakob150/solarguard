@@ -46,6 +46,7 @@ builder.Services.AddScoped<ProductionService>();
 builder.Services.AddScoped<SavingsService>();
 builder.Services.AddScoped<ForecastService>();
 builder.Services.AddScoped<ReportService>();
+builder.Services.AddScoped<BenchmarkService>();
 builder.Services.AddScoped<AlarmDetector>();
 builder.Services.AddHostedService<AlarmDetectionService>();
 builder.Services.AddScoped<WarrantyChecker>();

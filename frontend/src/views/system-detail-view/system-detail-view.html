@@ -72,6 +72,9 @@
       </p>
       <app-forecast-card [installation]="o.inst" [days]="days()" />
     }
+    @case ('primerjava') {
+      <app-benchmark-card [installationId]="id()" />
+    }
     @case ('alarmi') {
       <app-alarm-list [installationId]="id()" />
     }
