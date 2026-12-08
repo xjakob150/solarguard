@@ -158,7 +158,8 @@ Pregled datotek za agenta:
 | [CLAUDE.md](CLAUDE.md) | `@AGENTS.md` - preusmeritev za Claude Code |
 | [.claude/skills/](.claude/skills/) | ponovljivi postopki: `add-api-endpoint`, `add-adr`, `add-angular-view` |
 | [.claude/settings.json](.claude/settings.json) | varnostne omejitve (brez `.env`, migracij, CI workflows, `rm -rf`, force push ...) in hook za samodejni formatter/linter po vsaki spremembi |
-| [.mcp.json](.mcp.json) | konfiguracija GitHub MCP strežnika (žeton prek okoljske spremenljivke, ni v repozitoriju) |
+| [.mcp.json](.mcp.json) | konfiguracija MCP strežnikov: GitHub (žeton prek okoljske spremenljivke) in `solarguard` (lasten strežnik, glej spodaj) |
+| [mcp-server/](mcp-server/) | lasten MCP strežnik, ki agentu omogoči uporabo SolarGuard API-ja (branje/pisanje sistemov) - podrobnosti in primer uporabe v [mcp-server/README.md](mcp-server/README.md) |
 | [docs/adr/](docs/adr/) | arhitekturne odločitve |
 | [docs/specs/](docs/specs/) | specifikacije funkcionalnosti po toku spec → plan → tasks (npr. [001-izvoz-porocil](docs/specs/001-izvoz-porocil/) za US-13) |
 

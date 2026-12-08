@@ -50,6 +50,7 @@ cd backend && dotnet test SolarGuard.Api.Tests/SolarGuard.Api.Tests.csproj
 | `frontend/src/shared/` | guards, interceptorji, konstante, skupni modeli/utili |
 | `docs/0N-*.md` | zasnova, podatkovni model, arhitektura, uporabniške zgodbe (US-01...US-15), wireframes |
 | `docs/adr/` | arhitekturne odločitve (ADR) - preberi pred spremembami, ki vplivajo na izbiro tehnologije ali arhitekturni vzorec |
+| `mcp-server/` | lasten MCP strežnik (TypeScript) - kliče backend API, da ga lahko agent uporablja; `npm install && npm run build` v tej mapi pred uporabo |
 | `docs/specs/` | specifikacije funkcionalnosti po specifikacijskem toku (spec.md/plan.md/tasks.md) |
 | `soa/device-service/` | ločen servis za simulacijo/registracijo naprav |
 
