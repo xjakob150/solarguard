@@ -8,7 +8,7 @@ using SolarGuard.Api.Services;
 namespace SolarGuard.Api.Controllers;
 
 [Route("api/installations")]
-public class InstallationsController(AppDbContext db, ProductionService production, SavingsService savings, ForecastService forecast, ReportService report) : CrudController<Installation>(db)
+public class InstallationsController(AppDbContext db, ProductionService production, SavingsService savings, ForecastService forecast, ReportService report, BenchmarkService benchmark) : CrudController<Installation>(db)
 {
     private const decimal MaxPricePerKwh = 10m;
 
@@ -162,5 +162,21 @@ public class InstallationsController(AppDbContext db, ProductionService producti
         }
 
         return File(await report.GetPdf(installation, fromUtc, toUtc), "application/pdf", fileName);
+    }
+
+    [HttpGet("{id:guid}/benchmark")]
+    public async Task<ActionResult<BenchmarkResult>> GetBenchmark(Guid id, string period = "mesec")
+    {
+        if (IsTechnician)
+            return Forbid();
+
+        if (!ProductionService.Periods.Contains(period))
+            return BadRequest("Neveljavno obdobje.");
+
+        var installation = await Visible().AsNoTracking().FirstOrDefaultAsync(i => i.Id == id);
+        if (installation is null)
+            return NotFound();
+
+        return await benchmark.Get(installation, period, DateTime.UtcNow);
     }
 }
